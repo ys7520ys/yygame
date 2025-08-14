@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>여르미 1인칭 걷기</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23202533'/%3E%3Crect x='8' y='8' width='48' height='48' rx='8' fill='%23ff3b30'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- 배경 블러 오버레이 추가 -->
+    <div id="blur-overlay"></div>
+    
+    <div id="ui">
+      <div id="title">앞에 저건 뭘까..?</div>
+      <div id="help">
+        WASD: 이동 · 마우스: 시점 · 스페이스: 점프 · Shift: 달리기 · Esc: 마우스 해제
+      </div>
+      <button id="start">알아보러 가기</button>
+
+    </div>
+
+    <noscript>
+      이 게임을 실행하려면 브라우저에서 JavaScript를 활성화해주세요.
+    </noscript>
+
+    <div id="interaction">
+      <button id="interactBtn" class="hidden" aria-label="대화하기">대화하기</button>
+    </div>
+
+    <!-- NPC 선택지 (대화하기) -->
+    <div id="choices" class="hidden" aria-label="선택지">
+      <button id="choiceTalk" class="choice">대화하기</button>
+    </div>
+
+    <div id="dialog" class="hidden" aria-live="polite" aria-atomic="true">
+      <div class="bubble">
+        <div class="bubble-inner">
+          <div class="text" id="dialogText">안녕하세요</div>
+          <button id="dialogClose" class="close">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 중앙 조준점 -->
+    <div id="reticle" aria-hidden="true"></div>
+
+    <script type="module" src="./src/main.js?v=12"></script>
+  </body>
+  </html>
+
+

@@ -1,0 +1,288 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Noto Sans KR, Apple SD Gothic Neo, "Malgun Gothic", sans-serif;
+  /* GitHub Pages에서 키보드 이벤트가 제대로 작동하도록 포커스 설정 */
+  outline: none;
+}
+
+body:focus {
+  outline: none;
+}
+
+/* @font-face {
+  font-family: 'Cafe24SsurroundAir';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2107@1.1/Cafe24SsurroundAir.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+} */
+@font-face {
+  font-family: 'DungGeunMo';
+  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
+  font-weight: normal;
+  font-style: normal;
+}
+
+:root {
+  --bubble-font: 'DungGeunMo';
+}
+
+canvas {
+  display: block;
+}
+
+#ui {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: auto;
+  padding: 0;
+  box-sizing: border-box;
+  pointer-events: none;
+  text-align: center;
+  z-index: 1000;
+}
+
+#title {
+  font-weight: 700;
+  font-size: 45px;
+  margin-bottom: 10px;
+  opacity: .95;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  letter-spacing: 1px;
+  font-family: 'DungGeunMo', monospace;
+}
+
+#help {
+  font-size: 14px;
+  opacity: .8;
+  margin-top: 12px;
+  margin-bottom: 50px;
+}
+
+#start {
+  pointer-events: auto;
+  appearance: none;
+  border: 2px solid rgba(255, 255, 255, 0.137);
+  background: rgba(255,255,255,.1);
+  color: #fff;
+  border-radius: 12px;
+  margin-top: 100px;
+  padding: 16px 24px;
+  font-weight: 400;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all .3s ease-in-out;
+  margin: 0;
+  backdrop-filter: blur(10px);
+}
+
+#start:hover {
+  /* background: rgba(255, 255, 255, 0.2); */
+  background: rgba(43, 43, 43, 0.9);
+  border-color: rgba(31, 31, 31, 0.5);
+  /* transform: translateY(-2px); */
+  scale: 1.08;
+}
+
+#start:active {
+  transform: translateY(0);
+}
+
+/* 배경 블러 오버레이 */
+#blur-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(8px);
+  z-index: 999;
+  transition: all 0.8s ease-in-out;
+  pointer-events: none;
+}
+
+#blur-overlay.fade-out {
+  opacity: 0;
+  backdrop-filter: blur(0px);
+}
+
+.hidden { display: none; }
+
+#interaction {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+#interaction{ display:none !important; }
+
+#interactBtn {
+  pointer-events: auto;
+  appearance: none;
+  border: 1px solid rgba(255,255,255,.25);
+  background: rgba(255,0,0,.2);
+  color: #fff;
+  border-radius: 999px;
+  padding: 12px 18px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,.25);
+}
+
+#interactBtn:hover { background: rgba(255,0,0,.3); }
+
+#dialog {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+#dialog .bubble {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  border-radius: 12px;
+  color: #000;
+  padding: 12px 16px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  display: none; /* 기본적으로 숨김 */
+  gap: 8px;
+  align-items: center;
+  min-width: 150px; /* 복원 */
+  max-width: 230px; /* 복원 */
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 1001;
+  pointer-events: auto;
+  transform: translateY(0px);
+  opacity: 0;
+  transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+  transform-origin: 50% 100%; /* 하단 중앙을 기준으로 스케일 */
+}
+
+/* 말풍선 내용 래퍼: 꼬리(::after)가 clamped될 때도 시각적 여백 확보 */
+#dialog .bubble-inner {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+#dialog .bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 12px solid rgba(255, 255, 255, 0.95);
+}
+
+#dialog .text {
+  flex: 1;
+  font-size: 14px;
+  font-family: var(--bubble-font);
+  line-height: 1.4;
+}
+
+#dialog .close {
+  appearance: none;
+  border: none;
+  background: rgba(0, 0, 0, 0.1);
+  color: #000;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#dialog .close:hover { 
+  background: rgba(0, 0, 0, 0.2); 
+}
+
+#choices {
+  position: absolute;
+  pointer-events: none;
+  top: 70px;
+  left: 0px;
+  width: 100%;
+  height: 100%;
+  z-index: 1002;
+}
+
+#choices .choice {
+  font-size: 18px;
+  position: absolute;
+  pointer-events: none; /* 기본 비활성화, 보일 때만 활성 */
+  min-width: 200px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(0,0,0,0.25);
+  background: rgba(255,255,255,0.7);
+  color: #111;
+  font-weight: 400;
+  opacity: 0; /* 기본 투명 */
+  transform: translateY(4px); /* 살짝 아래에서 올라오게 */
+  transition: opacity .25s ease, transform .25s ease, background .15s ease, color .15s ease;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  cursor: pointer;
+}
+
+/* 보일 때 활성화 + 페이드 인 */
+#choices .choice.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* 마우스 hover 뿐 아니라 JS로 추가되는 .hover 클래스에도 동일 효과 적용 */
+#choices .choice:hover,
+#choices .choice.hover {
+  background: #222;
+  color: #fff;
+  font-weight: 800;
+}
+
+#choiceTalk { /* 좌측에 배치 */ }
+
+#reticle {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.6);
+  box-shadow: 0 0 6px rgba(0,0,0,0.25);
+  z-index: 2000;
+  pointer-events: none;
+  opacity: 0; /* 기본적으로 숨김 */
+  transition: opacity 0.3s ease-in-out;
+}
+
+#reticle.visible {
+  opacity: 1; /* 게임 시작 후에만 보임 */
+}
+
+
